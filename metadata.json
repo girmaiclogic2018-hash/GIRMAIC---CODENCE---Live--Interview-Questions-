@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "Live voice mock-interview studio for practicing behavioral and technical questions out loud with structured clarity and pacing feedback.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

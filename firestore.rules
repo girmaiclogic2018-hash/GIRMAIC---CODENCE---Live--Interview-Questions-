@@ -1,0 +1,374 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isFounder() {
+      return isVerifiedUser() && request.auth.token.email == 'girmaiclogic2018@gmail.com';
+    }
+
+    function isAdmin() {
+      return isFounder() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'preferredLanguage',
+          'preferredTrack',
+          'totalSessions',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoUrl',
+          'preferredLanguage',
+          'preferredTrack',
+          'simpleMode',
+          'country',
+          'totalSessions',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 600)) &&
+        data.preferredLanguage is string && data.preferredLanguage.size() >= 2 && data.preferredLanguage.size() <= 16 &&
+        data.preferredTrack is string && data.preferredTrack.size() >= 2 && data.preferredTrack.size() <= 40 &&
+        (!('simpleMode' in data) || data.simpleMode is bool) &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 80)) &&
+        data.totalSessions is int && data.totalSessions >= 0 && data.totalSessions <= 100000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'title',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'title',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == adminId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRequest(data, requestId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'organization',
+          'reason',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'organization',
+          'reason',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == requestId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 120 &&
+        data.reason is string && data.reason.size() >= 5 && data.reason.size() <= 600 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSession(data, sessionId) {
+      return data.keys().hasAll([
+          'sessionId',
+          'ownerId',
+          'ownerName',
+          'track',
+          'role',
+          'level',
+          'languageCode',
+          'languageName',
+          'coachName',
+          'mode',
+          'headlineVerdict',
+          'overallSummary',
+          'durationSec',
+          'averageWpm',
+          'fillerTotal',
+          'clarityScore',
+          'structureScore',
+          'pacingScore',
+          'depthScore',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sessionId',
+          'ownerId',
+          'ownerName',
+          'track',
+          'role',
+          'level',
+          'languageCode',
+          'languageName',
+          'coachName',
+          'mode',
+          'headlineVerdict',
+          'overallSummary',
+          'durationSec',
+          'averageWpm',
+          'fillerTotal',
+          'clarityScore',
+          'structureScore',
+          'pacingScore',
+          'depthScore',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.sessionId is string && data.sessionId == sessionId && isValidId(data.sessionId) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 120 &&
+        data.track is string && data.track.size() >= 2 && data.track.size() <= 40 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 140 &&
+        data.level in ['mid', 'senior', 'staff'] &&
+        data.languageCode is string && data.languageCode.size() >= 2 && data.languageCode.size() <= 16 &&
+        data.languageName is string && data.languageName.size() >= 1 && data.languageName.size() <= 80 &&
+        data.coachName is string && data.coachName.size() >= 1 && data.coachName.size() <= 80 &&
+        data.mode in ['online', 'offline'] &&
+        data.headlineVerdict is string && data.headlineVerdict.size() >= 1 && data.headlineVerdict.size() <= 400 &&
+        data.overallSummary is string && data.overallSummary.size() >= 1 && data.overallSummary.size() <= 1200 &&
+        data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        data.averageWpm is int && data.averageWpm >= 0 && data.averageWpm <= 400 &&
+        data.fillerTotal is int && data.fillerTotal >= 0 && data.fillerTotal <= 5000 &&
+        data.clarityScore is int && data.clarityScore >= 1 && data.clarityScore <= 5 &&
+        data.structureScore is int && data.structureScore >= 1 && data.structureScore <= 5 &&
+        data.pacingScore is int && data.pacingScore >= 1 && data.pacingScore <= 5 &&
+        data.depthScore is int && data.depthScore >= 1 && data.depthScore <= 5 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityResource(data, resourceId) {
+      return data.keys().hasAll([
+          'resourceId',
+          'title',
+          'category',
+          'languageCode',
+          'summary',
+          'spokenTip',
+          'authorId',
+          'authorName',
+          'published',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'resourceId',
+          'title',
+          'category',
+          'languageCode',
+          'summary',
+          'spokenTip',
+          'authorId',
+          'authorName',
+          'published',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.resourceId is string && data.resourceId == resourceId && isValidId(data.resourceId) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.languageCode is string && data.languageCode.size() >= 2 && data.languageCode.size() <= 16 &&
+        data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 600 &&
+        data.spokenTip is string && data.spokenTip.size() >= 5 && data.spokenTip.size() <= 400 &&
+        data.authorId is string && isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+        data.published is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 1. Private User Profiles (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'photoUrl',
+              'preferredLanguage',
+              'preferredTrack',
+              'simpleMode',
+              'country',
+              'totalSessions',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 2. Trusted Administrator Registry
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(adminId) &&
+        isValidAdminRecord(incoming(), adminId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isFounder() && request.auth.uid == adminId)
+        );
+      allow update: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminRecord(incoming(), adminId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'title', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+    }
+
+    // 3. Separate Admin Sign-Up Request Queue (no self-approval allowed)
+    match /adminRequests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (resource.data.uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        request.auth.uid == requestId &&
+        isValidAdminRequest(incoming(), requestId) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(requestId) &&
+        isValidAdminRequest(incoming(), requestId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(requestId) && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // 4. Cloud-Synced Interview Sessions
+    match /sessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming(), sessionId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming(), sessionId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'headlineVerdict', 'overallSummary', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(sessionId) && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 5. Public Community Knowledge & Interview Tips (Admin-managed, globally readable)
+    match /communityResources/{resourceId} {
+      allow get: if isValidId(resourceId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(resourceId) &&
+        isValidCommunityResource(incoming(), resourceId) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(resourceId) &&
+        isValidCommunityResource(incoming(), resourceId) &&
+        incoming().resourceId == existing().resourceId &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'languageCode',
+          'summary',
+          'spokenTip',
+          'published',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(resourceId);
+    }
+  }
+}

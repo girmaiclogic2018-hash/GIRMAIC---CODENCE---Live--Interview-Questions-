@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated learner profile with preferences and aggregate progress counters (PII isolated to owner or admin).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "preferredTrack": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "simpleMode": {
+          "type": "boolean"
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "totalSessions": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "preferredLanguage",
+        "preferredTrack",
+        "totalSessions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership registry used as the authoritative RBAC source of truth.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "title",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRequest": {
+      "title": "AdminRequest",
+      "description": "Separate admin sign-up request awaiting review and approval by an existing administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "organization",
+        "reason",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InterviewSession": {
+      "title": "InterviewSession",
+      "description": "Cloud-synced summary of a completed live or offline practice interview owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "track": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "level": {
+          "type": "string",
+          "enum": ["mid", "senior", "staff"]
+        },
+        "languageCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "languageName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "coachName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["online", "offline"]
+        },
+        "headlineVerdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "overallSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "averageWpm": {
+          "type": "integer"
+        },
+        "fillerTotal": {
+          "type": "integer"
+        },
+        "clarityScore": {
+          "type": "integer"
+        },
+        "structureScore": {
+          "type": "integer"
+        },
+        "pacingScore": {
+          "type": "integer"
+        },
+        "depthScore": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "ownerId",
+        "ownerName",
+        "track",
+        "role",
+        "level",
+        "languageCode",
+        "languageName",
+        "coachName",
+        "mode",
+        "headlineVerdict",
+        "overallSummary",
+        "durationSec",
+        "averageWpm",
+        "fillerTotal",
+        "clarityScore",
+        "structureScore",
+        "pacingScore",
+        "depthScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityResource": {
+      "title": "CommunityResource",
+      "description": "Public humanitarian, educational, health, civic, job-readiness, and social knowledge tip published by administrators for global users.",
+      "type": "object",
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "languageCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "spokenTip": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "resourceId",
+        "title",
+        "category",
+        "languageCode",
+        "summary",
+        "spokenTip",
+        "authorId",
+        "authorName",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profiles scoped strictly to owner or admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative administrator registry; founder email bootstrap verified via email_verified == true."
+    },
+    "/adminRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/AdminRequest" },
+      "description": "Pending administrator sign-up requests reviewed inside the Admin Console."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "Cloud-synced practice interview summaries with strict owner/admin read and write access."
+    },
+    "/communityResources/{resourceId}": {
+      "schema": { "$ref": "#/entities/CommunityResource" },
+      "description": "Public humanitarian, health, education, job, legal, and community wisdom tips managed by admins."
+    }
+  }
+}

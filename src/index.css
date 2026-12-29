@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Noto Sans Ethiopic", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Authentic Ethiopian Habesha & Tibeb Palette */
+  --color-canvas: #F8F2E6;
+  --color-surface: #FFFDF8;
+  --color-surface-subtle: #F0E6D3;
+  --color-ink: #1E1712;
+  --color-ink-secondary: #4D3F31;
+  --color-ink-muted: #705E4B;
+  --color-line: #DCCEB4;
+  --color-line-strong: #C3AE8B;
+
+  /* Highlands Forest Emerald (primary silk thread) */
+  --color-accent: #0F5132;
+  --color-accent-hover: #0B3F26;
+  --color-accent-soft: #E8F2EC;
+
+  /* Burnished Aksumite Gold, Royal Kaffa Crimson & Deep Aksumite Teal */
+  --color-gold: #A67C2E;
+  --color-gold-bright: #C69B42;
+  --color-gold-soft: #FAF1DB;
+  --color-clay: #8F2D22;
+  --color-clay-soft: #FAECE9;
+  --color-teal-tibeb: #1B4965;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-accent);
+  }
+
+  ::selection {
+    background-color: #E8F2EC;
+    color: #0B3F26;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-balance {
+  text-wrap: balance;
+}
+
+/* Global authentic Ethiopian handwoven shemma cloth & tibeb ambient template background */
+.shemma-backdrop {
+  background-color: #F8F2E6;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(250, 246, 238, 0.84) 0%,
+      rgba(247, 240, 226, 0.88) 45%,
+      rgba(244, 235, 218, 0.90) 100%
+    ),
+    radial-gradient(ellipse 75% 42% at 15% 0%, rgba(198, 155, 66, 0.14), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 12%, rgba(15, 81, 50, 0.10), transparent 62%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(143, 45, 34, 0.08), transparent 65%),
+    url('/src/assets/images/habesha_tibeb_canvas_1798576008693.jpg');
+  background-size: auto, auto, auto, auto, cover;
+  background-position: center, top left, top right, bottom center, center;
+  background-attachment: fixed;
+}
+
+/* Subtle warm cotton card texture harmonizing over the shemma canvas */
+.habesha-panel {
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.97) 0%, rgba(251, 246, 235, 0.97) 100%);
+}
+
+.filler-highlight {
+  background-color: #FAF1DB;
+  color: #7A5413;
+  text-decoration: underline;
+  text-decoration-color: #C69B42;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
