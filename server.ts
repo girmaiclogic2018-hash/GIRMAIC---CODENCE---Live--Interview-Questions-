@@ -1035,8 +1035,42 @@ Instructions:
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+      },
       appType: 'spa',
+    });
+    let cachedViteClient: string | null = null;
+    app.get('/@vite/client', async (_req, res, next) => {
+      try {
+        if (!cachedViteClient) {
+          const transformed = await vite.transformRequest('/@vite/client');
+          if (!transformed?.code) {
+            next();
+            return;
+          }
+          cachedViteClient = transformed.code
+            .replace(
+              'transport.connect(createHMRHandler(handleMessage));',
+              '/* HMR WebSocket disabled in preview environment */'
+            )
+            .replace(
+              'else throw new SendBeforeConnectError("send was called before connect");',
+              'else return;'
+            )
+            .replace(
+              'else throw new SendBeforeConnectError("invoke was called before connect");',
+              'else return;'
+            );
+        }
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.send(cachedViteClient);
+      } catch {
+        next();
+      }
     });
     app.use(vite.middlewares);
   }
